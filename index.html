@@ -169,6 +169,8 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 .stRow>:first-child{flex:1 1 auto;min-width:0;width:auto!important}
 .stRow .qSq{flex:none;align-self:center;height:52px;box-sizing:border-box;width:52px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none}
 .stRow .qSq svg{width:50%;height:50%}
+/* 背の低い画面: スタート画面の広告の上下の余白を詰める（広告の枠 #tmStartAd は横丁が足す） */
+@media (max-height:720px){#tmStartAd{margin-top:26px!important;margin-bottom:12px!important}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
