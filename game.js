@@ -1074,6 +1074,7 @@ function show(id) { for (const v of views) $('#' + v).hidden = v !== id }
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
+  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ')
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   if (S.mode === 'result' && S.result) fillResult(true)
 }
@@ -1180,12 +1181,6 @@ function drawCard() {
   x.textBaseline = 'top'; x.fillStyle = 'rgba(255,250,240,.7)'; x.font = `900 28px "Zen Maru Gothic", sans-serif`; x.fillText(T.cardFoot, 540, 990)
   return c
 }
-async function saveCard() {
-  Snd.sfx('tap'); finishReveal()
-  try { await document.fonts.ready } catch (e) {}
-  const url = drawCard().toDataURL('image/png'), a = document.createElement('a')
-  a.href = url; a.download = `bag-it-up-${S.result.score}.png`; document.body.appendChild(a); a.click(); a.remove()
-}
 function shareText() { const r = S.result, T = TT(); return T.share.replace('{N}', r.served).replace('{E}', r.eggsSafe).replace('{S}', r.score).replace('{R}', r.rank[S.lang]) }
 function xPost() { const text = shareText(); return { text, url: D.PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(D.PUBLIC_URL)}` } }
 function openX() { if (!S.result) return; Snd.sfx('tap'); window.open(xPost().href, '_blank', 'noopener') }
@@ -1239,7 +1234,6 @@ $('#bHow').onclick = () => { Snd.init(); Snd.sfx('tap'); show('vHow') }
 $('#bHowBack').onclick = () => { Snd.sfx('tap'); show('vTitle') }
 $('#bAgain').onclick = () => startRun()
 $('#bTitle').onclick = () => toTitle()
-$('#bSave').onclick = saveCard
 $('#bX').onclick = openX
 $('#vResult').addEventListener('pointerdown', e => { if (!e.target.closest('button')) finishReveal() })
 $('#bLang').onclick = () => { Snd.init(); S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang(); Snd.sfx('tap') }

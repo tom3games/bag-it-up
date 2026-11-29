@@ -125,6 +125,7 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 .dmg{width:100%;text-align:center;font-size:12px;font-weight:900;color:var(--red-dk);line-height:1.4}
 .reveal{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
 .reveal.on{opacity:1;transform:none}
+.homeBtn{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,calc(env(safe-area-inset-top) + 4px));z-index:3;width:44px;min-height:44px;height:44px;padding:0}
 .res .row .btn{min-height:50px;font-size:16px;padding:0 10px;white-space:nowrap}
 #rBtns1 #bAgain{flex:1.7}
 .btn.xpost{background:#000;color:#fff}
@@ -210,6 +211,7 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 </main>
 
 <main id="vResult" class="view" hidden>
+  <button class="btn ghost homeBtn" id="bTitle" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
   <div class="res">
     <div class="resCard">
       <div class="stamp" id="rStamp"></div>
@@ -223,8 +225,8 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
     </div>
     <div class="resSide">
       <div class="mc reveal" id="rMc"><svg class="face" viewBox="0 0 48 48" data-face="mgr"></svg><div class="bubble"><small data-t="mcName"></small><span id="rCmt"></span></div></div>
-      <div class="row reveal" id="rBtns1"><button class="btn red" id="bAgain" type="button" data-t="again"></button><button class="btn ghost" id="bTitle" type="button" data-t="toTitle"></button></div>
-      <div class="row reveal" id="rBtns2"><button class="btn yel" id="bSave" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span data-t="save"></span></button><button class="btn xpost" id="bX" type="button"><svg class="xlogo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-t="xPost"></span></button></div>
+      <div class="row reveal" id="rBtns1"><button class="btn red" id="bAgain" type="button" data-t="again"></button></div>
+      <div class="row reveal" id="rBtns2"><button class="btn xpost" id="bX" type="button"><svg class="xlogo" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-t="xPost"></span></button></div>
     </div>
   </div>
 </main>
@@ -255,7 +257,7 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 <script src="vendor/planck.min.js"></script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=3"></script>
-<script type="module" src="game.js?v=4"></script>
+<script type="module" src="game.js?v=5"></script>
 <script src="support.js?v=7" data-ja="エコバッグ" data-en="an eco bag"></script>
 </body>
 </html>
