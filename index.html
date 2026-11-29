@@ -167,7 +167,7 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 .agRow .xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
 .stRow{box-sizing:border-box;display:flex;gap:10px;align-items:stretch;justify-content:center;width:100%;flex:none}
 .stRow>:first-child{flex:1 1 auto;min-width:0;width:auto!important}
-.stRow .qSq{flex:none;box-sizing:border-box;width:52px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none}
+.stRow .qSq{flex:none;align-self:center;height:52px;box-sizing:border-box;width:52px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none}
 .stRow .qSq svg{width:50%;height:50%}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
@@ -266,6 +266,6 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 <script type="module" src="game.js?v=7"></script>
 <script src="support.js?v=7" data-ja="エコバッグ" data-en="an eco bag"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
-<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.max(a.offsetHeight,44);if(a.offsetHeight>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>
