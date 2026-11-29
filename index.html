@@ -165,6 +165,10 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 .agRow>:first-child{flex:1 1 auto;min-width:0;width:auto!important}
 .agRow .xSq{flex:none;box-sizing:border-box;width:54px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:16px;background:#000;color:#fff;box-shadow:0 5px 0 #3a3a3a;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .agRow .xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
+.stRow{box-sizing:border-box;display:flex;gap:10px;align-items:stretch;justify-content:center;width:100%;flex:none}
+.stRow>:first-child{flex:1 1 auto;min-width:0;width:auto!important}
+.stRow .qSq{flex:none;box-sizing:border-box;width:52px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.75);box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:none}
+.stRow .qSq svg{width:50%;height:50%}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -186,8 +190,7 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
   <h1 class="logo"><span class="en" data-t="badge"></span><span class="main" data-t="logo"></span></h1>
   <div class="tBottom">
     <div class="mc"><svg class="face" viewBox="0 0 48 48" data-face="mgr"></svg><div class="bubble"><small data-t="mcName"></small><span data-t="lead"></span></div></div>
-    <button class="btn red" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span data-t="start"></span></button>
-    <button class="btn ghost" id="bHow" type="button" data-t="how"></button>
+    <div class="stRow"><button class="btn red" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span data-t="start"></span></button><button id="bHow" class="qSq" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1 .6-1.6 1.2-1.6 2.4M12 17.8h.01" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
 </main>
 
@@ -260,8 +263,9 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 <script src="vendor/planck.min.js"></script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=3"></script>
-<script type="module" src="game.js?v=6"></script>
+<script type="module" src="game.js?v=7"></script>
 <script src="support.js?v=7" data-ja="エコバッグ" data-en="an eco bag"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.max(a.offsetHeight,44);if(a.offsetHeight>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>

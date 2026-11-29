@@ -1074,7 +1074,7 @@ function show(id) { for (const v of views) $('#' + v).hidden = v !== id }
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
-  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ'); $('#bX').setAttribute('aria-label', S.lang === 'en' ? 'Post on X' : 'Xでポスト')
+  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ'); $('#bX').setAttribute('aria-label', S.lang === 'en' ? 'Post on X' : 'Xでポスト'); $('#bHow').setAttribute('aria-label', S.lang === 'en' ? 'How to play' : '遊び方')
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   if (S.mode === 'result' && S.result) fillResult(true)
 }

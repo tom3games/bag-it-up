@@ -7,12 +7,26 @@ import pw from 'playwright'
 import { muteContext, MUTE_LAUNCH } from './mute.mjs'
 
 const withMute = o => ({ ...(o || {}), args: [...((o && o.args) || []), ...MUTE_LAUNCH.args] })
+// 2026-11-29 本人「ちょいちょい App Store 開くんやけど」: 公開版の本物の広告を iPhone のふりで読み込むと、広告の中身（他社の配信）が
+// itms-apps:// などへ飛ばし、Mac の App Store が開いていた。テストでは広告の枠（忍者の iframe）までは読み、その中の他社の中身は読まない。
+// http(s) 以外へのリクエストと apple.com も止める
+async function guardContext(c) {
+  if (c.__adGuard) return; c.__adGuard = true
+  await c.route('**/*', r => {
+    let u; try { u = new URL(r.request().url()) } catch (e) { return r.abort() }
+    if (!/^(https?|data|blob):$/.test(u.protocol)) return r.abort()
+    if (/(^|\.)apple\.com$/.test(u.hostname)) return r.abort()
+    let sub = false; try { sub = !!r.frame().parentFrame() } catch (e) {}
+    if (sub && !/(^|\.)(shinobi|cnobi)\.jp$/.test(u.hostname) && !/^(data|blob):$/.test(u.protocol)) return r.abort()
+    return r.fallback()
+  })
+}
 function wrapBrowser(b) {
   if (b.__muteAuto) return b
   b.__muteAuto = true
   const nc = b.newContext.bind(b), np = b.newPage.bind(b)
-  b.newContext = async (...a) => { const c = await nc(...a); await muteContext(c); return c }
-  b.newPage = async (...a) => { const p = await np(...a); await muteContext(p.context()); return p }
+  b.newContext = async (...a) => { const c = await nc(...a); await muteContext(c); await guardContext(c); return c }
+  b.newPage = async (...a) => { const p = await np(...a); await muteContext(p.context()); await guardContext(p.context()); return p }
   return b
 }
 for (const k of ['chromium', 'webkit', 'firefox']) {
