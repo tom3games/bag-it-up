@@ -1074,7 +1074,7 @@ function show(id) { for (const v of views) $('#' + v).hidden = v !== id }
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
-  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ')
+  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ'); $('#bX').setAttribute('aria-label', S.lang === 'en' ? 'Post on X' : 'Xでポスト')
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   if (S.mode === 'result' && S.result) fillResult(true)
 }
@@ -1143,7 +1143,7 @@ function updateReveal(dt) {
   if (at(1.6)) $('#rRank').classList.add('on')
   if (at(1.9)) { $('#rNums').classList.add('on'); $('#rDmg').classList.add('on') }
   if (at(2.3)) $('#rMc').classList.add('on')
-  if (at(2.6)) { $('#rBtns1').classList.add('on'); $('#rBtns2').classList.add('on') }
+  if (at(2.6)) { $('#rBtns1').classList.add('on') }
 }
 function finishReveal() { if (S.mode !== 'result') return; if (S.resT < 3) { S.resT = 2.99; updateReveal(0.02) } }
 function capturePhoto() {
