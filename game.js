@@ -1074,7 +1074,7 @@ function show(id) { for (const v of views) $('#' + v).hidden = v !== id }
 function applyLang() {
   const T = TT(); document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
-  $('#bTitle').setAttribute('aria-label', S.lang === 'en' ? 'Title' : 'タイトルへ'); $('#bX').setAttribute('aria-label', S.lang === 'en' ? 'Post on X' : 'Xでポスト'); $('#bHow').setAttribute('aria-label', S.lang === 'en' ? 'How to play' : '遊び方')
+  $('#bX').setAttribute('aria-label', S.lang === 'en' ? 'Post on X' : 'Xでポスト'); $('#bHow').setAttribute('aria-label', S.lang === 'en' ? 'How to play' : '遊び方')
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
   if (S.mode === 'result' && S.result) fillResult(true)
 }
@@ -1233,7 +1233,6 @@ $('#bStart').onclick = () => startRun()
 $('#bHow').onclick = () => { Snd.init(); Snd.sfx('tap'); show('vHow') }
 $('#bHowBack').onclick = () => { Snd.sfx('tap'); show('vTitle') }
 $('#bAgain').onclick = () => startRun()
-$('#bTitle').onclick = () => toTitle()
 $('#bX').onclick = openX
 $('#vResult').addEventListener('pointerdown', e => { if (!e.target.closest('button')) finishReveal() })
 $('#bLang').onclick = () => { Snd.init(); S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang(); Snd.sfx('tap') }
