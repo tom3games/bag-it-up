@@ -31,7 +31,9 @@
   var script = document.currentScript
   var ja = '作者に' + script.getAttribute('data-ja') + 'をおごる'
   var en = 'Buy the dev ' + script.getAttribute('data-en')
-  var again = document.getElementById('bAgain') || document.getElementById('btnAgain')
+  // 韓国語（2026-12-02）。data-ko が無いゲームは「応援する」だけにする
+  var ko = script.getAttribute('data-ko') ? '개발자에게 ' + script.getAttribute('data-ko') + ' 사 주기' : '개발자 응원하기'
+  var again = document.getElementById('bAgain') || document.getElementById('btnAgain') || document.getElementById('btnRestart')
   if (!again || document.getElementById('tmSupport')) return
 
   var a = document.createElement('a')
@@ -61,9 +63,10 @@
   }
 
   function setText() {
-    var jp = /[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim()
-    label.textContent = jp ? ja : en
-    home.textContent = jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
+    var kr = /[\uac00-\ud7a3]/.test(again.textContent)
+    var jp = !kr && (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim())
+    label.textContent = kr ? ko : jp ? ja : en
+    home.textContent = kr ? '히마츠부시 요코초로 돌아가기' : jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
   }
   setText()
   new MutationObserver(setText).observe(again, { childList: true, characterData: true, subtree: true })

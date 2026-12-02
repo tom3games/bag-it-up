@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 22h44l-4 36H14z' fill='%23e9c46a' stroke='%231d1a16' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M22 22c0-14 20-14 20 0' fill='none' stroke='%231d1a16' stroke-width='4'/%3E%3Cellipse cx='32' cy='20' rx='8' ry='10' fill='%23fff' stroke='%231d1a16' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@700;900&family=Gothic+A1:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,7 +29,7 @@
   --disp:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;
 }
 html{background:var(--night);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{height:100%;color:var(--paper);font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic',sans-serif;-webkit-tap-highlight-color:transparent;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+html,body{height:100%;color:var(--paper);font-family:'Zen Maru Gothic','Gothic A1','Hiragino Maru Gothic ProN','Hiragino Sans','Apple SD Gothic Neo','Yu Gothic',sans-serif;-webkit-tap-highlight-color:transparent;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 body{overflow:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,canvas{touch-action:manipulation}
 #gl{touch-action:none}
@@ -52,6 +52,14 @@ button{font-family:inherit;color:inherit;font-size:inherit;-webkit-user-select:n
 
 #corner{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:40;display:flex;gap:8px}
 #corner button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;border:2px solid rgba(255,250,240,.5);background:rgba(29,26,22,.7);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#corner #bLang{white-space:nowrap}
+#corner #bLang::after{content:'';margin-left:5px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8}
+#langMenu{position:fixed;top:56px;right:8px;z-index:200;display:flex;flex-direction:column;min-width:132px;background:rgba(29,26,22,.97);border:2px solid rgba(255,250,240,.5);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#langMenu[hidden]{display:none!important}
+#langMenu button{background:transparent;border:0;margin:0;border-radius:0;box-shadow:none;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;cursor:pointer;height:44px;padding:0 16px;text-align:left;font-weight:900;font-size:15px;line-height:1;color:var(--paper);font-family:'Zen Maru Gothic','Gothic A1','Hiragino Sans','Apple SD Gothic Neo',sans-serif}
+#langMenu button+button{border-top:1px solid rgba(255,250,240,.18)}
+#langMenu button[aria-checked="true"]{background:rgba(255,250,240,.16)}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:currentColor}
 #corner svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* タイトル */
@@ -63,6 +71,8 @@ button{font-family:inherit;color:inherit;font-size:inherit;-webkit-user-select:n
 .logo .main{display:block;margin-top:10px;font-family:var(--disp);font-size:min(13vw,7.6vh,76px);color:#fff;letter-spacing:.01em;
   -webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink),0 0 26px rgba(255,210,63,.45)}
 .logo .main b{color:var(--yel);font-weight:400}
+html[lang=ko] :is(.logo .main,.logo .main b,.logo .en,.panel h2,.stChip b,.ono,.resNum .pt,.rank,.stamp,.sNum div b,.sNum b){font-family:'Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:900}
+:lang(ko) body{word-break:keep-all}
 html[lang=ja] .logo .main{font-family:"Zen Maru Gothic",var(--disp);font-weight:900;letter-spacing:.04em}
 html[lang=ja] .logo .main b{font-family:var(--disp);font-weight:400}
 html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen Maru Gothic",var(--disp);font-weight:900}
@@ -180,8 +190,10 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 <div id="fx"></div>
 <div id="loading">loading…</div>
 
+<div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="en">English</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
+
 <div id="corner">
-  <button id="bLang" type="button" aria-label="Language"><span id="langTxt">EN</span></button>
+  <button id="bLang" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false">EN</button>
   <button id="bMute" type="button" aria-label="Sound">
     <svg id="icOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
     <svg id="icOff" viewBox="0 0 24 24" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -263,9 +275,9 @@ html[lang=ja] .rank,html[lang=ja] .stamp,html[lang=ja] .sNum b{font-family:"Zen 
 </script>
 <script src="vendor/planck.min.js"></script>
 <script src="sfx.js?v=2"></script>
-<script src="data.js?v=3"></script>
-<script type="module" src="game.js?v=8"></script>
-<script src="support.js?v=7" data-ja="エコバッグ" data-en="an eco bag"></script>
+<script src="data.js?v=4"></script>
+<script type="module" src="game.js?v=9"></script>
+<script src="support.js?v=8" data-ja="エコバッグ" data-en="an eco bag" data-ko="에코백"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 <script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>

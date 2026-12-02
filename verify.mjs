@@ -29,7 +29,7 @@ async function open(browser, opts = {}) {
   p.on('console', m => { if (m.type() === 'error') p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
   // 負荷が高いと load まで30秒を超えることがある。DOM ができたら進み、準備完了は長めに条件待ち
-  await p.goto(URL0, { waitUntil: 'domcontentloaded', timeout: 180000 }); await p.waitForFunction(() => window.__biReady && window.BI && window.BI.charsReady, null, { timeout: 120000 })
+  await p.goto(URL0, { waitUntil: 'domcontentloaded', timeout: 180000 }); await p.waitForFunction(() => window.__biReady && window.BI && window.BI.charsReady, null, { timeout: 400000 })
   return p
 }
 // 横のはみ出し
@@ -46,7 +46,8 @@ const fit = q => q.evaluate(() => {
   const H = innerHeight, de = document.documentElement, over = []
   if (de.scrollHeight > H + 1) over.push('page:' + de.scrollHeight)
   for (const el of document.querySelectorAll('main:not([hidden]) button,main:not([hidden]) canvas')) { if (!el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.bottom > H + 1 || r.top < -1) over.push((el.id || el.className) + ':' + Math.round(r.top) + '-' + Math.round(r.bottom)) }
-  return { H, over: over.slice(0, 6) }
+  const kana = document.documentElement.lang === 'ko' ? (document.body.innerText.match(/[ぁ-んァ-ヶ一-龠「」]/g) || []).join('') : ''
+  return { H, over: over.slice(0, 6), kana }
 })
 // 描画の輝度の散らばり（ほぼ単色＝何も描けていない）
 const variance = (p, sel) => p.evaluate(sel => {
@@ -143,10 +144,9 @@ await t('3回クレームで店長に呼ばれて結果へ（点・客数・卵�
   const r = await p.evaluate(() => ({ score: document.getElementById('rScore').textContent, rank: document.getElementById('rRank').textContent, nums: document.getElementById('rNums').textContent, res: BI.S.result }))
   expect(mg === 2 && r.res.score === 7 * 100 + 8 * 30 + 11 * 25 && r.score === String(r.res.score) && /7/.test(r.nums) && /11\/18/.test(r.nums), JSON.stringify(r)); return r.score + ' ' + r.rank
 })
-await t('結果: 画像の保存（1080x1080 の PNG）', async () => {
-  const dl = p.waitForEvent('download', { timeout: 30000 }).catch(e => null); await p.click('#bSave', { timeout: 5000 }); const d = await dl; expect(d, 'no download')
-  const ok = await p.evaluate(() => { const c = BI.drawCard(); return [c.width, c.height] })
-  expect(/bag-it-up-\d+\.png/.test(d.suggestedFilename()) && ok[0] === 1080, d.suggestedFilename())
+await t('結果: 画像カードが描ける（1080x1080・保存ボタンは 11-30 に外した）', async () => {
+  const ok = await p.evaluate(() => { const c = BI.drawCard(); return [c.width, c.height, !!document.getElementById('bSave')] })
+  expect(ok[0] === 1080 && ok[1] === 1080 && !ok[2], JSON.stringify(ok))
 })
 await t('結果: X でポスト（intent・本文に結果とハッシュタグ・url は公開URL）', async () => {
   const x = await p.evaluate(() => BI.xPost())
@@ -154,12 +154,42 @@ await t('結果: X でポスト（intent・本文に結果とハッシュタグ�
   expect(u.origin + u.pathname === 'https://x.com/intent/post' && /#袋詰め職人/.test(u.searchParams.get('text')) && /7人/.test(u.searchParams.get('text')) && u.searchParams.get('url') === 'https://tom3games.github.io/bag-it-up/', x.href)
   const [pop] = await Promise.all([p.waitForEvent('popup', { timeout: 30000 }), p.click('#bX', { timeout: 5000 })]); await pop.close()
 })
+const pickLang = async (q, l) => { await q.click('#bLang'); await q.click(`#langMenu [data-l=${l}]`) }
 await t('英語に切り替わる（結果・ボタン・共有文）', async () => {
-  await p.click('#bLang'); const r = await p.evaluate(() => ({ btn: document.getElementById('bAgain').textContent, rank: document.getElementById('rRank').textContent, share: BI.xPost().text, lang: document.documentElement.lang }))
-  await p.click('#bLang'); expect(r.lang === 'en' && r.btn === 'Again' && /#BagItUp/.test(r.share) && !/[ぁ-ん]/.test(r.rank), JSON.stringify(r))
+  await pickLang(p, 'en'); const r = await p.evaluate(() => ({ btn: document.getElementById('bAgain').textContent, rank: document.getElementById('rRank').textContent, share: BI.xPost().text, lang: document.documentElement.lang }))
+  await pickLang(p, 'ja'); expect(r.lang === 'en' && r.btn === 'Again' && /#BagItUp/.test(r.share) && !/[ぁ-ん]/.test(r.rank), JSON.stringify(r))
+})
+await t('韓国語に切り替わる（結果・ボタン・称号・コメント・共有文）、日本語に戻る', async () => {
+  await pickLang(p, 'ko'); const r = await p.evaluate(() => ({ btn: document.getElementById('bAgain').textContent, rank: document.getElementById('rRank').textContent, cmt: document.getElementById('rCmt').textContent, share: BI.xPost().text, lang: document.documentElement.lang, bl: document.getElementById('bLang').textContent, kana: document.body.innerText.match(/[ぁ-んァ-ヶ一-龠「」]/g) }))
+  await pickLang(p, 'ja'); const back = await p.evaluate(() => document.getElementById('bAgain').textContent)
+  expect(r.lang === 'ko' && r.btn === '한 번 더' && !r.kana && r.bl === '한국' && /#BagItUp/.test(r.share) && /[가-힣]/.test(r.rank) && /[가-힣]/.test(r.cmt) && back === 'もう一回', JSON.stringify(r))
+})
+await t('言語ボタン: 地球＋JA と ▾、押すと 日本語/English/한국어 の一覧、外を押すと閉じる（その1回は下に通さない）', async () => {
+  const r = await p.evaluate(() => { const b = document.getElementById('bLang'); return { txt: b.textContent, svg: !!b.querySelector('svg'), hidden: document.getElementById('langMenu').hidden } })
+  await p.click('#bLang')
+  const o = await p.evaluate(() => ({ hidden: document.getElementById('langMenu').hidden, items: [...document.querySelectorAll('#langMenu [data-l]')].map(b => b.textContent).join('/'), checked: document.querySelector('#langMenu [aria-checked=true]')?.dataset.l, exp: document.getElementById('bLang').getAttribute('aria-expanded'), mode: BI.S.mode }))
+  await p.mouse.click(195, 420); await p.waitForTimeout(100)
+  const c = await p.evaluate(() => ({ hidden: document.getElementById('langMenu').hidden, mode: BI.S.mode }))
+  expect(r.txt === 'JA' && r.svg && r.hidden && !o.hidden && o.items === '日本語/English/한국어' && o.checked === 'ja' && o.exp === 'true' && c.hidden && c.mode === o.mode, { r, o, c })
+})
+await t('韓国語の訳に抜けがない（T の鍵・商品・世間話・変な客・称号）', async () => {
+  const r = await p.evaluate(() => { const D = BI_DATA, miss = []; for (const k of Object.keys(D.T.ja)) if (!(k in D.T.ko) || typeof D.T.ko[k] !== typeof D.T.ja[k] || (Array.isArray(D.T.ja[k]) && D.T.ja[k].length !== D.T.ko[k].length)) miss.push('T.' + k)
+    for (const [k, v] of Object.entries(D.ITEMS)) { if (!v.ko) miss.push('item ' + k); if (v.say && !v.say.ko) miss.push('say ' + k) }
+    D.SMALLTALK.forEach((v, i) => { if (!v.ko) miss.push('talk' + i) }); D.RARE.forEach(v => { if (!v.say.ko) miss.push('rare ' + v.id) }); D.RANKS.forEach((v, i) => { if (!v.ko || !v.cmt.ko) miss.push('rank' + i) })
+    const re = /[ぁ-んァ-ヶ一-龠「」（）]/, bad = []; const chk = (x, w) => { if (typeof x === 'string' && re.test(x)) bad.push(w + ':' + x) }
+    for (const v of Object.values(D.T.ko)) (Array.isArray(v) ? v : [v]).forEach(x => chk(x, 'T')); for (const v of Object.values(D.ITEMS)) { chk(v.ko, 'item'); v.say && chk(v.say.ko, 'say') } D.SMALLTALK.forEach(v => chk(v.ko, 'talk')); D.RARE.forEach(v => chk(v.say.ko, 'rare')); D.RANKS.forEach(v => { chk(v.ko, 'rank'); chk(v.cmt.ko, 'cmt') })
+    return { miss, bad } })
+  expect(!r.miss.length && !r.bad.length, JSON.stringify(r))
+})
+await t('?lang=ko で韓国語で開く・?lang=en は英語', async () => {
+  const q = await open(browser, {}); await q.goto(URL0 + '?lang=ko', { waitUntil: 'domcontentloaded' }); await q.waitForFunction(() => window.__biReady && window.BI && BI.charsReady, null, { timeout: 60000 })
+  const a = await q.evaluate(() => ({ lang: document.documentElement.lang, start: document.getElementById('bStart').textContent }))
+  await q.goto(URL0 + '?lang=en', { waitUntil: 'domcontentloaded' }); await q.waitForFunction(() => window.__biReady && window.BI && BI.charsReady, null, { timeout: 60000 })
+  const b = await q.evaluate(() => document.documentElement.lang); await q.context().close()
+  expect(a.lang === 'ko' && a.start === '계산대에 서기' && b === 'en', JSON.stringify({ a, b }))
 })
 await t('音: BGM と効果音を鳴らす関数が呼ばれる（実際には鳴らさない）・ミュートで止まる', async () => {
-  await p.click('#bTitle'); await p.click('#bStart'); await p.waitForTimeout(1200)
+  await p.click('#bAgain'); await p.waitForTimeout(1200)
   const a = await p.evaluate(() => ({ played: BI.Snd.played, want: BI.Snd.want, ctx: BI.Snd.ctx && BI.Snd.ctx.state }))
   await p.click('#bMute'); await p.waitForTimeout(400); const m = await p.evaluate(() => ({ lv: BI.Snd.level(), muted: BI.Snd.muted, ls: localStorage.getItem('bi.mute') }))
   await p.click('#bMute')
@@ -265,8 +295,9 @@ await t('固定60Hz: 画面の速さに関係なく1秒=60ステップ', async (
 
 await p.close()
 // ---- スマホ縦3サイズ × 全画面で一画面に収まる。画面の巡り方はゲームに合わせて書く
-for (const [w, h, name] of SIZES) {
-  const q = await open(browser, { viewport: { width: w, height: h } })
+for (const [w, h, name0] of SIZES) for (const loc of ['ja-JP', 'ko-KR']) {
+  const name = loc === 'ko-KR' ? name0 + '-ko' : name0
+  const q = await open(browser, { viewport: { width: w, height: h }, locale: loc })
   const views = {}
   views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-title.png` })
   await q.evaluate(() => BI.dbg.tut(2))
@@ -285,7 +316,7 @@ for (const [w, h, name] of SIZES) {
   await q.evaluate(() => { BI.S.served = 12; BI.S.bags = 14; BI.S.eggsSafe = 30; BI.S.eggsTotal = 42; BI.S.dmg = { egg: 12, tofu: 2, squash: 1, melt: 1, drop: 1 }; BI.dbg.toResult() })
   await q.waitForTimeout(500)
   views.result = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-result.png` })
-  for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
+  for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length && !r.kana, JSON.stringify(r)) })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   await q.close()
 }
@@ -311,6 +342,24 @@ await t('WebKit: タッチでつかんで袋に入れられる', async () => {
 await wp.screenshot({ path: `${ROOT}/shots/webkit-play.png` })
 await t('WebKit: 無音のまま（__muteOk）', async () => { const r = await wp.evaluate(() => ({ ok: window.__muteOk(), ctx: BI.Snd.ctx && BI.Snd.ctx.state, bufs: Object.keys(BI.Snd.bufs).length })); expect(r.ok && r.ctx !== 'running' && r.bufs > 0, JSON.stringify(r)); return r })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
+// ---- WebKit 韓国語で一周（タイトル→遊び方→開始→遊ぶ→結果）。かな・漢字が残らず、言語の一覧が開く
+{
+  const kb = await webkit.launch(), kp = await open(kb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'ko-KR' })
+  await t('WebKit 韓国語: タイトル→遊び方→遊ぶ→結果までかな・漢字が残らない・言語の一覧が開く・支援リンクが韓国語', async () => {
+    const out = []; out.push((await fit(kp)).kana); await kp.screenshot({ path: `${ROOT}/shots/wk-ko-title.png` })
+    await kp.tap('#bLang'); const m = await kp.evaluate(() => ({ hidden: document.getElementById('langMenu').hidden, items: [...document.querySelectorAll('#langMenu [data-l]')].map(b => b.textContent).join('/'), r: document.getElementById('langMenu').getBoundingClientRect().right <= innerWidth, bg: getComputedStyle(document.querySelector('#langMenu button')).backgroundColor })); await kp.screenshot({ path: `${ROOT}/shots/wk-ko-menu.png` })
+    await kp.tap('#langMenu [data-l=ko]')
+    await kp.tap('#bHow'); out.push((await fit(kp)).kana); await kp.screenshot({ path: `${ROOT}/shots/wk-ko-how.png` }); await kp.tap('#bHowBack')
+    await kp.evaluate(() => { BI.dbg.tut(2); BI.dbg.start(5) }); await kp.waitForFunction(() => BI.S.counter.length > 0, null, { timeout: 30000 }); await kp.waitForTimeout(1500)
+    out.push((await fit(kp)).kana); await kp.screenshot({ path: `${ROOT}/shots/wk-ko-play.png` })
+    await kp.evaluate(() => { BI.S.served = 12; BI.S.bags = 14; BI.S.eggsSafe = 30; BI.S.eggsTotal = 42; BI.S.dmg = { egg: 12, tofu: 2, squash: 1, melt: 1, drop: 1 }; BI.dbg.toResult() }); await kp.waitForTimeout(3500)
+    const f = await fit(kp); out.push(f.kana); await kp.screenshot({ path: `${ROOT}/shots/wk-ko-result.png` })
+    const sup = await kp.evaluate(() => document.body.innerText.match(/개발자[^\n]*/g))
+    expect(out.every(x => !x) && !f.over.length && !m.hidden && m.items === '日本語/English/한국어' && m.r && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(m.bg) && sup && sup.length, JSON.stringify({ out, over: f.over, m, sup }))
+  })
+  await t('WebKit 韓国語: エラーなし（ResizeObserver の警告は除く）', async () => { const e = kp.errs.filter(x => !/ResizeObserver/.test(x)); expect(e.length === 0, e.join('|')) })
+  await kb.close()
+}
 // ---- ページを離れた時の音（2026-11-11 横丁へ移っても BGM が鳴り続けた。sfx.js に止める処理が無かった）。音は鳴らさず、再生中のループの数で見る
 await (async (ap, other, ready, tapXY) => {
   const e0 = ap.errs.length
